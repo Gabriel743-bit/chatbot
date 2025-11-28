@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+
+    <title>chatbox de voz</title>
+</head>
+<body>
+<style>
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+    background-image: url("https://png.pngtree.com/background/20210717/original/pngtree-nurse-holiday-background-picture-image_1424547.jpg");
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+    margin: 0;
+    padding: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh; /* Ocupa a tela inteira */
+    text-align: center;
+}
+
+/* Caixa do chat centralizada */
+.chatbox {
+    width: 80%;
+    max-width: 300px;
+    min-height: 100px;
+    background-color: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0px 0px 15px rgba(0,0,0,0.2);
+}
+
+/* Botão */
+button {
+    background-color: violet;
+    color: white;
+    padding: 15px 25px;
+    font-size: 16px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+}
+</style>
+
+<div class="chatbox">
+    <h2> Chatbox por Voz </h2>
+    <button onclick="ouvir()">🎤 Falar Agora</button>
+</div>
+
+<script>
+const pergunta = [
+    "como você está", "tudo bem", "como foi seu dia", "a vida",
+    "o que você faz para se divertir"
+];
+const resposta = [
+    "Estou ótimo, como posso te ajudar?",
+    "Olá! Estou bem, obrigado por me perguntar!",
+    "Meu dia foi ótimo, obrigado por perguntar!",
+    "A vida tem sido bacana!",
+    "Eu gosto de ler livros e assistir filmes."
+];
+
+const pergunta_enfermagem = [
+    "limpeza do umbigo", "friagem", "plano de parto",
+    "mitos sobre o pós parto", "pai pode ajudar no pós parto",
+    "teste do pezinho", "teste da orelhinha", "gestação",
+    "colostro", "importância da amamentação"
+];
+
+const resposta_enfermagem = [
+    "Atualmente não usamos mais álcool no umbigo do recém nascido, apenas se observamos que a família está em situação precária de higiene e cuidados.",
+    "O recém nascido não pode tomar friagem porque sua temperatura corporal cai mais rápido e ele pode ter hipotermia.",
+    "O plano de parto é feito pela mãe junto com o médico para planejar se será humanizado, normal, natural ou cesária conforme a condição do bebê.",
+    "Alguns mitos do pós parto são: não lavar o cabelo, banho de sol no bebê recém nascido e banho com chá picão.",
+    "O pai pode ajudar no pós parto apoiando a mãe nos cuidados com o bebê, como banho e alimentação.",
+    "O teste do pezinho é feito para detectar doenças metabólicas, genéticas e infecciosas logo após o nascimento.",
+    "O teste da orelhinha detecta possíveis problemas auditivos no recém nascido.",
+    "A gestação é considerada a termo entre 37 e 42 semanas.",
+    "O primeiro leite que sai é o colostro, rico em nutrientes e anticorpos essenciais para o bebê.",
+    "A amamentação é importante pois fornece nutrientes, fortalece o sistema imunológico e cria vínculo entre mãe e filho."
+];
+
+function falar(texto) {
+    const discurso = new SpeechSynthesisUtterance(texto);
+    discurso.lang = "pt-BR";
+    discurso.rate = 1;
+    window.speechSynthesis.speak(discurso);
+}
+
+function ouvir() {
+    const reconhecer = new webkitSpeechRecognition();
+    reconhecer.lang = "pt-BR";
+    reconhecer.start();
+
+    reconhecer.onresult = function(event) {
+        const textoFalado = event.results[0][0].transcript.toLowerCase();
+
+        for (let i = 0; i < pergunta.length; i++) {
+            if (textoFalado.includes(pergunta[i])) {
+                falar(resposta[i]);
+                return;
+            }
+        }
+        for (let i = 0; i < pergunta_enfermagem.length; i++) {
+            if (textoFalado.includes(pergunta_enfermagem[i])) {
+                falar(resposta_enfermagem[i]);
+                return;
+            }
+        }
+        falar("Desculpe, não entendi sua pergunta. Poderia repetir?");
+    }
+}
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("Service Worker registrado com sucesso!"))
+        .catch((err) => console.log("Erro ao registrar Service Worker:", err));
+}
+</script>
+
+</body>
+</html>
